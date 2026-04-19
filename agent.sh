@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# Check for jq and install if missing
+if ! command -v jq &> /dev/null; then
+    echo "[!] jq not found. Installing..."
+    if [ -f /usr/bin/apt ]; then
+        sudo apt update && sudo apt install jq -y
+    elif [ -f /usr/bin/yum ]; then
+        sudo yum install jq -y
+    else
+        echo "[!] Package manager not supported. Please install jq manually."
+        exit 1
+    fi
+fi
+
+# Check for SOC IP in config.conf
+if [ ! -f config.conf ] || ! grep -q "SOC_IP=" config.conf; then
+    read -p "[?] Enter the SOC IP address for alerts: " SOC_IP
+    echo "SOC_IP=$SOC_IP" >> config.conf
+fi
+
+# Ensure all scripts are executable
+chmod +x core/*.sh engine/*.sh alerts/*.sh response/*.sh
+
+echo "[+] RedShield Agent is starting..."
+
+# Start the ingestion and pipeline
+./core/ingest_syslog.sh | while read -r line; do
+    ./core/parser.sh "$line"
+done
