@@ -1,16 +1,20 @@
 #!/bin/bash
 
 ALERT="$1"
+TYPE=$(echo "$ALERT" | jq -r '.type')
 
-if echo "$ALERT" | grep -q "privilege_escalation"; then
-    SEVERITY="CRITICAL"
-elif echo "$ALERT" | grep -q "bruteforce"; then
-    SEVERITY="HIGH"
+if [ "$TYPE" == "privilege_escalation" ]; then
+    SEVERITY=14
+elif [ "$TYPE" == "bruteforce" ]; then
+    SEVERITY=12
 else
-    SEVERITY="MEDIUM"
+    SEVERITY=7
 fi
 
-echo "$ALERT" | jq --arg sev "$SEVERITY" '.severity=$sev' \
+TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+echo "$ALERT" | jq --argjson sev "$SEVERITY" --arg ts "$TIMESTAMP" \
+'.severity=$sev | .timestamp=$ts | del(.type)' \
 > /tmp/alert.json
 
 ./alerts/builder.sh /tmp/alert.json

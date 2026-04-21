@@ -1,0 +1,8 @@
+[!] Log files not found. Falling back to journalctl...
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+./engine/enricher.sh: line 9: last: command not found
+Installed 5 packages in 283ms
+./engine/enricher.sh: line 9: last: command not found
+./engine/enricher.sh: line 9: last: command not found

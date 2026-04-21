@@ -1,5 +1,18 @@
 #!/bin/bash
 
+# Get the directory of the script
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+cd "$SCRIPT_DIR"
+
+# Ensure local bin is in PATH
+export PATH="$HOME/.local/bin:$PATH"
+
+# Check for uv and install if missing
+if ! command -v uv &> /dev/null && [ ! -f "$HOME/.local/bin/uv" ]; then
+    echo "[!] uv not found. Installing..."
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+fi
+
 # Check for jq and install if missing
 if ! command -v jq &> /dev/null; then
     echo "[!] jq not found. Installing..."
